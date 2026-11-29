@@ -47,6 +47,10 @@ skills/
         requirements.md, design.md, tasks.md
   oak-modify-skill/
     SKILL.md
+  oak-ui-ux/
+    SKILL.md
+    references/
+      design-system.md, mobile-interactions.md, visual-validation.md
   oak-testing/
     SKILL.md
     references/
@@ -65,6 +69,10 @@ The installed /oak-flow skill turns a product idea into a project-local _flow/ b
 ## Code Best Practices
 
 The installable `oak-code-best-practices` skill independently supports architecture design, OOP and functional design, security reviews, repository and commit/PR audits, test-quality assessment, and evidence-based validation. It applies principles pragmatically rather than enforcing a fixed stack or architecture.
+
+## UI/UX: mobile-first visual quality
+
+The installable `oak-ui-ux` skill supports interface design, implementation and reviews. It defines visual foundations, mobile interaction patterns, accessible entry, truthful progress feedback and rendered visual acceptance. It is independent of frameworks and other skills.
 
 ## Testing: meaningful tests, minimal latency
 
