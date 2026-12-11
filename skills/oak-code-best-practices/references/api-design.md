@@ -2,11 +2,24 @@
 
 The application API is the inbound boundary. It converts external requests into calls to feature public capabilities and translates outcomes back to the external protocol. Keep business policy, persistence, outbound SDK calls and use-case orchestration outside it.
 
+## Choose exactly one API placement
+
+The reference architecture offers two mutually exclusive placements per application. Do not recommend a hybrid or split feature controllers between the two locations.
+
+| Alternative | Ownership | Trade-off |
+| --- | --- | --- |
+| Centralized API: src/api/ | All inbound controllers, DTOs and transport-specific concerns are centralized, organized by responsibility or transport, not business feature | Central discovery and protocol governance; lower feature locality |
+| Feature-local API: src/features/<feature>/api/ | Each feature owns its inbound controllers, DTOs and transport-specific mappings | Stronger locality and vertical slicing; endpoint discovery may require framework tooling |
+
+Choose centralized when independent transport governance or centralized discovery outweighs locality; choose feature-local when feature ownership and cohesive change paths dominate. Respect the existing architecture and justify any migration. Neither alternative is mandatory for projects where another architecture is more appropriate.
+
+In feature-local placement, do not create a root api/ directory. Compose routes and server lifecycle at the application entrypoint; put genuinely reusable inbound middleware or filters under shared/ (for example shared/http/), without feature imports. Feature-specific middleware stays in the owning feature's api/. The composition root may register feature controllers; other features must consume public/ rather than controllers. Keep API DTOs distinct from internal public contracts where necessary.
+
 ## Conventional folder vocabulary
 
 Prefer widely recognized responsibility names and the framework's idiomatic conventions rather than inventing a taxonomy. DTO means Data Transfer Object: a representation used to transfer data across a boundary, not a domain entity. Use dto/ (or the framework's established dtos/ or schemas/ convention) for transport data. A contract is a broader concept than a DTO and can include interfaces, error semantics and behavioral promises.
 
-For a single transport, start with direct responsibility folders:
+For a single transport, start with direct responsibility folders at the selected API location:
 
 ```text
 api/
@@ -64,7 +77,7 @@ This is an abstract transport example, not a required technology choice. Common 
 
 Inbound request -> route and middleware/guards -> controller -> feature public operation -> response DTO or error translation. The exact lifecycle order depends on the framework.
 
-Controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Feature public interfaces are protocol-neutral where feasible, and features do not import the application's API. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics.
+Controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Centralized controllers call feature public interfaces; feature-local controllers may call their own application or public interfaces. Feature public interfaces are protocol-neutral where feasible; application, domain and public modules must not import inbound API code. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics.
 
 Do not duplicate feature data contracts unless transport compatibility or representation differences justify a separate DTO. Transport validation does not replace domain invariants or resource-level authorization.
 
