@@ -1,66 +1,88 @@
 # API organization and inbound flow
 
-The application API is the inbound boundary. It converts external requests into calls to feature public capabilities and translates outcomes back to the external protocol. Keep business policy, persistence, external SDK calls and use-case orchestration outside it.
+The application API is the inbound boundary. It converts external requests into calls to feature public capabilities and translates outcomes back to the external protocol. Keep business policy, persistence, outbound SDK calls and use-case orchestration outside it.
 
-## Group by transport, then responsibility
+## Choose exactly one API placement
 
-For one transport, prefer a flat responsibility-based API. When multiple transports or substantial transport-specific concerns exist, group by transport first, then by role. Do not group the application API by business feature in this reference architecture.
+The reference architecture offers two mutually exclusive placements per application. Do not recommend a hybrid or split feature controllers between the two locations.
+
+| Alternative | Ownership | Trade-off |
+| --- | --- | --- |
+| Centralized API: src/api/ | All inbound controllers, DTOs and transport-specific concerns are centralized, organized by responsibility or transport, not business feature | Central discovery and protocol governance; lower feature locality |
+| Feature-local API: src/features/<feature>/api/ | Each feature owns its inbound controllers, DTOs and transport-specific mappings | Stronger locality and vertical slicing; endpoint discovery may require framework tooling |
+
+Choose centralized when independent transport governance or centralized discovery outweighs locality; choose feature-local when feature ownership and cohesive change paths dominate. Respect the existing architecture and justify any migration. Neither alternative is mandatory for projects where another architecture is more appropriate.
+
+In feature-local placement, do not create a root api/ directory. Compose routes and server lifecycle at the application entrypoint; put genuinely reusable inbound middleware or filters under shared/ (for example shared/http/), without feature imports. Feature-specific middleware stays in the owning feature's api/. The composition root may register feature controllers; other features must consume public/ rather than controllers. Keep API DTOs distinct from internal public contracts where necessary.
+
+## Conventional folder vocabulary
+
+Prefer widely recognized responsibility names and the framework's idiomatic conventions rather than inventing a taxonomy. DTO means Data Transfer Object: a representation used to transfer data across a boundary, not a domain entity. Use dto/ (or the framework's established dtos/ or schemas/ convention) for transport data. A contract is a broader concept than a DTO and can include interfaces, error semantics and behavioral promises.
+
+For a single transport, start with direct responsibility folders at the selected API location:
 
 ```text
 api/
   controllers/
-  contracts/
+  dto/
     requests/
     responses/
   middleware/
   routes/
-  handlers/
+  mappers/
+  filters/
+  guards/
 ```
 
-For multiple genuinely distinct transports or a larger transport boundary:
+Create only the folders needed. Requests and responses may live directly in dto/ until separating them improves navigation. Routes may be declared in controllers when the framework supports it; do not duplicate registration.
+
+| Folder | Responsibility |
+| --- | --- |
+| controllers | Inbound entry points that delegate to feature public operations |
+| dto | Transport-specific request and response data shapes and their syntactic validation |
+| routes | Endpoint registration where separate from controllers |
+| middleware | Cross-cutting request/response processing |
+| guards | Entry-point access checks when supported by the framework |
+| filters | Transport exception translation or other framework-defined filtering |
+| interceptors | Framework-defined interception of execution or responses |
+| mappers | Nontrivial conversions between transport DTOs and internal representations |
+| validators | Transport-specific validation when separate from DTOs |
+| handlers | Inbound protocol or event handlers where applicable |
+
+Do not introduce routing/, contracts/ or pipeline/ as mandatory wrapper folders. They describe conceptual groups, not universal naming conventions. Keep roles adjacent unless a real transport or framework boundary justifies another level.
+
+## Group by transport when necessary
+
+When multiple distinct transports exist, group transport-specific responsibilities together, not by business feature:
 
 ```text
 api/
-  <transport>/
-    routing/
-      routes/
-      controllers/
-    contracts/
+  http/
+    controllers/
+    dto/
       requests/
       responses/
-      mappers/
-    pipeline/
-      middleware/
-      guards/
-      filters/
-      handlers/
-  <other-transport>/
+    routes/
+    middleware/
+    filters/
+  websocket/
+    handlers/
+    dto/
   common/
 ```
 
-These names are a vocabulary, not a required scaffold. Use the framework's idiomatic equivalents. Do not introduce grouping levels, duplicate routing registries or empty folders just to match the example. Common is optional and only for genuinely transport-neutral inbound code; it is not the application-wide shared layer.
-
-| Group | Responsibility |
-| --- | --- |
-| routing | Entry points and endpoint registration; controllers delegate to feature public operations |
-| contracts | External request/response shapes, syntactic validation, serialization and mapping |
-| pipeline | Request lifecycle concerns such as authentication extraction, access checks, middleware, transport error translation and filters |
-| common | Reusable inbound-boundary concerns across transports, only if actually needed |
-
-Keep controllers, route registration and transport-specific handlers discoverable. Group by mechanism where useful, not by feature. Do not duplicate a feature's internal contracts in the API unless transport compatibility or representation differences justify a separate contract. Transport validation does not replace domain invariants or resource-level authorization.
+This is an abstract transport example, not a required technology choice. Common is optional and only for genuinely transport-neutral inbound concerns; it is not the application-wide shared layer. Prefer existing framework terminology if it communicates the role more clearly.
 
 ## Reading and dependency flow
 
-Inbound request -> routing and pipeline -> controller -> feature public operation -> response mapping or error translation. The exact middleware and routing order depends on the framework; this is a conceptual flow, not a prescribed execution sequence.
+Inbound request -> route and middleware/guards -> controller -> feature public operation -> response DTO or error translation. The exact lifecycle order depends on the framework.
 
-Controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Feature public interfaces are protocol-neutral where feasible, and features do not import the application's API. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics.
+Controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Centralized controllers call feature public interfaces; feature-local controllers may call their own application or public interfaces. Feature public interfaces are protocol-neutral where feasible; application, domain and public modules must not import inbound API code. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics.
 
-For non-HTTP applications adapt controllers, contracts and pipeline to the actual inbound mechanism (commands, consumed events, jobs or UI). Do not force a transport abstraction when there is no meaningful boundary.
+Do not duplicate feature data contracts unless transport compatibility or representation differences justify a separate DTO. Transport validation does not replace domain invariants or resource-level authorization.
 
-## Choose the smallest useful grouping
+For non-HTTP applications adapt the entry points, DTOs and lifecycle components to the actual inbound mechanism (commands, consumed events, jobs or UI). Do not force a transport abstraction when there is no meaningful boundary.
 
-- Small or single-transport API: direct responsibility folders or files; no routing/pipeline wrapper if unnecessary.
-- Growing API: group related roles under routing, contracts and pipeline when independent concerns become difficult to locate.
-- Multiple transports: keep transport-specific responsibilities together; share only demonstrated common concerns.
+## Choose and verify
 
-Check that a developer can trace an external operation from entry point to its feature boundary and response without navigating scattered helpers. Validate adopted dependency boundaries and transport contracts; use tests for malformed input, authorization, mapping and failure semantics when relevant. Avoid mandatory migrations of existing framework conventions.
+Start with direct folders or files; subdivide DTOs or group distinct transports only when it improves locality and discovery. Avoid mandatory migrations of existing framework conventions and empty scaffolding. Check that developers can trace an external operation from entry point to its feature boundary and response. Validate adopted dependency boundaries and transport contracts; test malformed input, authorization, mapping and failure semantics where relevant.
