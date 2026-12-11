@@ -7,7 +7,7 @@ description: Design and assess architecture, OOP code, security, and testing; im
 
 # Code best practices
 
-Reason from required behavior toward the simplest safe, readable, maintainable, and testable solution. Principles are **not unconditional laws**; optimize for clear intent and demonstrated constraints rather than patterns or speculative extensibility.
+Readability is the central design philosophy, subject to correctness, security and data integrity. Express what the code does before how it does it. Prefer OOP where it clarifies ownership, and orchestration methods that delegate meaningful details to smaller methods. Reason from required behavior toward the simplest safe, readable, maintainable, and testable solution. Principles are **not unconditional laws**; optimize for clear intent and demonstrated constraints rather than patterns or speculative extensibility.
 
 ## Select only the requested mode
 
@@ -18,7 +18,19 @@ Reason from required behavior toward the simplest safe, readable, maintainable, 
 - **Implementation and refactoring:** deliver the smallest scoped change with verified behavior.
 - **Focused code review:** provide prioritized evidence-backed findings rather than editing without permission.
 
-Read only relevant references: `references/principles.md`, `references/architecture-oop.md`, `references/security.md`, `references/testing-validation.md`, `references/review-audit.md`.
+Load only the references relevant to the task (paths relative to this skill):
+
+| Task | References |
+| --- | --- |
+| Implement or refactor code | `references/readability.md`, `references/principles.md` |
+| Greenfield, feature or architecture changes | `references/architecture-oop.md`, `references/architecture-guide.md` |
+| Architecture checks | `references/architecture-enforcement.md` |
+| Refactoring workflow | `references/refactoring.md`, `references/readability.md` |
+| Security | `references/security.md` |
+| Testing | `references/testing-validation.md` |
+| Audit or review | `references/review-audit.md`; load relevant topic references as needed |
+
+Use the references as a catalog of practices, not as a checklist of mandatory transformations.
 
 ## Priorities and principles
 
@@ -34,7 +46,7 @@ Apply SOLID, SRP, DRY, SSOT, explicit contracts and types, OOP encapsulation and
 
 1. **Inspect first:** read relevant source, tests, docs, existing conventions, public interfaces, and affected callers. For refactoring, identify the actual cohesion or change-cost problem and preserve behavior.
 2. **Define the contract:** state inputs, outputs, invariants, failure modes, constraints, and acceptance evidence; identify the least complex viable approach.
-3. **Choose clear ownership:** organize around cohesive behavior or vertical slices; use explicit dependencies and narrow interfaces only when needed.
+3. **Choose clear ownership:** organize around cohesive behavior or vertical slices; use explicit dependencies and narrow interfaces only when needed. Prefer top-down orchestration and semantic method extraction even without reuse; avoid trivial forwarding wrappers. For greenfield or structural changes, compare a simpler design and establish executable checks for important chosen boundaries.
 4. **Implement and test:** prefer red → green → refactor for behavior changes. Test meaningful nominal, boundary, failure, and regression cases; validate relevant security and operational risks.
 5. **Review complexity:** challenge new indirection, configuration, classes, shared state, or layers; avoid accidental unrelated changes.
 6. **Validate and finish:** run appropriate tests, build, lint, typing, or security checks when possible, inspect the diff, and **report what passed, failed, or could not run**. Do not claim coverage of unseen source or checks not executed.
@@ -43,7 +55,7 @@ Apply SOLID, SRP, DRY, SSOT, explicit contracts and types, OOP encapsulation and
 
 - For **refactoring**: preserve observable behavior and public contracts unless change is explicitly authorized.
 - For **review**: **Distinguish correctness or safety defects from preferences**; rank findings by severity and confidence, cite path/location and observed evidence, explain impact, smallest justified fix, and how to verify it.
-- **For architecture:** compare simple and complex options from actual requirements, state, data ownership, operational exposure, and reversibility; do not impose a paradigm.
+- **For architecture:** compare simple and complex options from actual requirements, state, data ownership, operational exposure, and reversibility; prefer the reference architecture when it fits, but justify the chosen structure, omit unnecessary layers, and enforce only project-adopted boundaries.
 - **For security:** trace assets, trust boundaries, authentication, authorization, untrusted inputs, secrets, dependencies, supply chain, and failure exposure; label suspected versus verified issues.
 - **For tests:** judge whether checks would detect a meaningful regression; green CI and coverage percentages do not establish test quality.
 - **Do not initiate unrelated rewrites** or changes outside authorized scope. Explain unresolved tradeoffs and uncertainty instead of fabricating results.
