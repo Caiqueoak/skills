@@ -1,10 +1,10 @@
 # Greenfield, feature delivery and refactoring workflows
 
 ## Greenfield
-Identify requirements, invariants, external interactions and expected change. Compare a flat design with a modular design using architecture-guide.md. Choose and explain the least complex sufficient option. Implement one end-to-end slice with tests; validate architecture boundaries before expanding. Do not scaffold unused layers.
+Identify requirements, invariants, external interactions and expected change. Identify cohesive capabilities using feature-design.md and select the smallest inbound grouping using api-design.md. Compare a flat design with a modular design using architecture-guide.md. Choose and explain the least complex sufficient option. Implement one end-to-end slice with tests; validate architecture boundaries before expanding. Do not scaffold unused layers.
 
 ## Feature delivery
-Inspect public interfaces, callers, ownership and current architecture. Define behavior and failure contracts; add failing tests where feasible. Implement a cohesive vertical slice. Prefer OOP orchestration and meaningful extraction; reuse shared foundations without transferring feature ownership. Run relevant behavior and architecture checks.
+Inspect public interfaces, callers, ownership and current architecture. Decide whether the requested behavior extends an existing capability or warrants a separate feature using feature-design.md. Define behavior and failure contracts; add failing tests where feasible. Implement a cohesive vertical slice. Prefer OOP orchestration and meaningful extraction; reuse shared foundations without transferring feature ownership. Run relevant behavior and architecture checks.
 
 ## Refactoring
 1. Reconstruct existing behavior, public contracts, data and effects; identify actual readability, coupling or change-cost problems.
