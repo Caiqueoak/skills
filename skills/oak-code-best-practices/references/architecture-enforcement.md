@@ -13,7 +13,7 @@ Check installed version and official syntax before using templates. Resolve alia
 
 ## Starter checks
 
-For a project adopting the reference architecture, consider domain independence, shared independence, cross-feature access through public entry points, no direct controller-to-persistence access, no cycles, and external SDK confinement. Adjust for composition roots, outbound ports and explicitly selected direct dependencies.
+For a project adopting the reference architecture, consider domain independence, shared independence, cross-feature access through public entry points, no API-to-infra access outside justified composition boundaries, no feature-to-application-API dependency, no cycles, and external SDK confinement. Adjust for composition roots, outbound ports and explicitly selected direct dependencies.
 
 Example dependency-cruiser rule fragment (adapt paths to actual project):
 ```javascript
@@ -38,7 +38,7 @@ These are starter fragments, not complete configurations or tested project rules
 
 1. Inventory actual import graph, existing tools, CI and agreed boundaries. Choose checks that protect real risks.
 2. Add rules to existing test/lint scripts or a dedicated architecture command; run locally and in CI.
-3. Verify a permitted dependency passes and an intentionally prohibited dependency fails for the intended rule, using isolated fixtures or temporary changes that are reverted. Include a cycle and cross-feature private access case if those rules are adopted.
+3. Verify a permitted dependency passes and an intentionally prohibited dependency fails for the intended rule, using isolated fixtures or temporary changes that are reverted. Include a cycle, cross-feature private access, and API-to-infra or feature-to-API dependency cases if those rules are adopted. Test transport contracts separately; do not infer correct business ownership from directory names.
 4. For legacy violations use a narrowly scoped documented baseline and prevent new violations; remove exceptions as fixed. Avoid blanket exclusions.
 5. Report exact commands and outcomes, limitations (dynamic imports, runtime effects), and unexecuted checks. Do not claim validation from configuration alone.
 
