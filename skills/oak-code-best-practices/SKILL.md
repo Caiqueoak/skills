@@ -24,6 +24,8 @@ Load only the references relevant to the task (paths relative to this skill):
 | --- | --- |
 | Implement or refactor code | `references/readability.md`, `references/principles.md` |
 | Greenfield, feature or architecture changes | `references/architecture-oop.md`, `references/architecture-guide.md` |
+| Feature boundaries and granularity | `references/feature-design.md` |
+| Inbound API structure | `references/api-design.md` |
 | Architecture checks | `references/architecture-enforcement.md` |
 | Refactoring workflow | `references/refactoring.md`, `references/readability.md` |
 | Security | `references/security.md` |
@@ -46,7 +48,7 @@ Apply SOLID, SRP, DRY, SSOT, explicit contracts and types, OOP encapsulation and
 
 1. **Inspect first:** read relevant source, tests, docs, existing conventions, public interfaces, and affected callers. For refactoring, identify the actual cohesion or change-cost problem and preserve behavior.
 2. **Define the contract:** state inputs, outputs, invariants, failure modes, constraints, and acceptance evidence; identify the least complex viable approach.
-3. **Choose clear ownership:** organize around cohesive behavior or vertical slices; use explicit dependencies and narrow interfaces only when needed. Prefer top-down orchestration and semantic method extraction even without reuse; avoid trivial forwarding wrappers. For greenfield or structural changes, compare a simpler design and establish executable checks for important chosen boundaries.
+3. **Choose clear ownership:** organize features around cohesive application capabilities with explicit ownership and public boundaries, not individual endpoints or actions; group inbound API code by responsibility or transport when warranted; use explicit dependencies and narrow interfaces only when needed. Prefer top-down orchestration and semantic method extraction even without reuse; avoid trivial forwarding wrappers. For greenfield or structural changes, compare a simpler design and establish executable checks for important chosen boundaries.
 4. **Implement and test:** prefer red → green → refactor for behavior changes. Test meaningful nominal, boundary, failure, and regression cases; validate relevant security and operational risks.
 5. **Review complexity:** challenge new indirection, configuration, classes, shared state, or layers; avoid accidental unrelated changes.
 6. **Validate and finish:** run appropriate tests, build, lint, typing, or security checks when possible, inspect the diff, and **report what passed, failed, or could not run**. Do not claim coverage of unseen source or checks not executed.
