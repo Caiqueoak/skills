@@ -8,7 +8,7 @@ This is an optional, recognizable starting point for modular applications, not a
 src/
   api/
     controllers/
-    contracts/
+    dto/
       requests/
       responses/
     middleware/
@@ -39,11 +39,11 @@ src/
   <entrypoint>
 ```
 
-Do not group the external api by feature in this reference structure. Group by responsibility; when warranted use routing, contracts and pipeline groups, and group distinct transports before these roles. See api-design.md for the inbound structure and feature-design.md for capability identification and granularity. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
+Do not group the external api by feature in this reference structure. Group by conventional responsibility names (controllers, dto, routes, middleware, filters, guards and mappers as needed); group distinct transports before these roles when justified. Prefer established framework vocabulary across all layers rather than inventing grouping names. DTOs represent boundary data; contracts also include behavioral promises and interfaces. See api-design.md for the inbound structure and feature-design.md for capability identification and granularity. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
 
 | Boundary | Responsibility | Exclude |
 | --- | --- | --- |
-| api | Inbound communication: controllers, transport contracts, middleware, transport handlers | Business rules, database access |
+| api | Inbound communication: controllers, transport DTOs, middleware, transport handlers | Business rules, database access |
 | features/<feature>/public | Explicit public entry points and consumer-facing contracts | Transport controllers, private implementation details |
 | application/services | Orchestrate feature operations and transactions | Transport parsing, low-level SDK calls |
 | application/ports | Feature-owned outbound contracts when isolation pays off | Interfaces for every class by default |
