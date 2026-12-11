@@ -39,7 +39,7 @@ src/
   <entrypoint>
 ```
 
-Do not group the external api by feature in this reference structure. Group by responsibility. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
+Do not group the external api by feature in this reference structure. Group by responsibility; when warranted use routing, contracts and pipeline groups, and group distinct transports before these roles. See api-design.md for the inbound structure and feature-design.md for capability identification and granularity. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
 
 | Boundary | Responsibility | Exclude |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Do not group the external api by feature in this reference structure. Group by r
 | shared | Domain-neutral reusable foundations such as config, logging, security primitives and common errors | Feature-owned behavior or dependency on features |
 | entrypoint/composition | Dependency assembly and lifecycle | Business rules |
 
-Feature public entry points may re-export selected existing services; no facade class required. Other features consume public contracts, not private repositories or internal classes. Keep business ownership with features even when concrete persistence lives in infra; organize infra internally by capability and owner where needed. Do not move feature logic into shared just because it has multiple callers.
+A feature is a cohesive business or application capability, not an endpoint, table or technical mechanism. Define its purpose, ownership, operations and public boundary before subdividing it. Feature public entry points may re-export selected existing services; no facade class required. Other features consume public contracts, not private repositories or internal classes. Keep business ownership with features even when concrete persistence lives in infra; organize infra internally by capability and owner where needed. Do not move feature logic into shared just because it has multiple callers.
 
 ## Flow and dependencies
 
