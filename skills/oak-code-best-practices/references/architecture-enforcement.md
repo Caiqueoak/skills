@@ -15,6 +15,8 @@ Check installed version and official syntax before using templates. Resolve alia
 
 For a project adopting the reference architecture, consider domain independence, shared independence, cross-feature access through public entry points, no API-to-infra access outside justified composition boundaries, no feature-to-application-API dependency, no cycles, and external SDK confinement. Adjust for composition roots, outbound ports and explicitly selected direct dependencies.
 
+For the selected API placement, add a simple filesystem or module-boundary check: centralized placement forbids feature-local api directories; feature-local placement forbids a root api directory. Apply only when the project adopts this reference choice. For feature-local placement allow controllers to access their own application/public modules, but forbid cross-feature controller imports and reverse dependencies from application, domain or public modules into any inbound API. Allow explicit composition-root registration. Verify both allowed and prohibited cases, including the alternate placement.
+
 Example dependency-cruiser rule fragment (adapt paths to actual project):
 ```javascript
 {
