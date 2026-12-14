@@ -89,5 +89,28 @@ class CodeBestPracticesTests(unittest.TestCase):
                 self.assertNotIn(disallowed, joined)
 
 
+    def test_reference_layout_and_frontend_ownership(self):
+        refs = SKILL_DIR / "references"
+        skill = SKILL.read_text(encoding="utf-8")
+        architecture = (refs / "architecture-guide.md").read_text(encoding="utf-8")
+        api = (refs / "api-design.md").read_text(encoding="utf-8")
+        feature = (refs / "feature-design.md").read_text(encoding="utf-8")
+        frontend = (refs / "frontend-guide.md").read_text(encoding="utf-8")
+        self.assertIn("references/frontend-guide.md", skill)
+        self.assertIn("centralized API", architecture)
+        self.assertIn("feature-local API", architecture)
+        self.assertIn("never recommend a hybrid", architecture)
+        self.assertIn("index.ts", feature)
+        self.assertIn("prompts/", architecture)
+        self.assertIn("public boundary", api)
+        self.assertIn("presentation", frontend)
+        self.assertIn("authoritative", frontend)
+        self.assertIn("contract", frontend)
+        self.assertIn("Angular", frontend)
+        for source in (architecture, api, feature, frontend):
+            self.assertNotIn("_flow/", source)
+            self.assertNotIn("comite", source.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
