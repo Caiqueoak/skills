@@ -10,6 +10,8 @@ A feature is a cohesive business or application capability with a recognizable p
 - Distinguish capability from operation and mechanism: a capability owns related operations; an operation fulfills a particular outcome; an adapter supplies a technical mechanism. A technical concern may itself be a feature when it is an actual application capability with distinct policy and ownership.
 - Assess purpose, cohesion, ownership, public boundary, dependency coupling, change patterns and complexity ROI. These are judgment criteria, not a mandatory checklist of properties.
 
+A useful removal test: if this module disappeared, would the application lose a recognizable capability or only a technical mechanism? Use the answer alongside ownership and cohesion; infrastructure can be essential without being a business feature.
+
 ## Granularity and structure
 
 Prefer cohesive modules over one feature per action. For example, abstract operations on the same owned lifecycle can share one feature:
@@ -17,11 +19,10 @@ Prefer cohesive modules over one feature per action. For example, abstract opera
 ```text
 features/
   <capability>/
-    public/
-    application/
-      services/
-        <operation>_service
-    domain/
+    <public-entrypoint>
+    services/
+      <operation>_service
+    entities/
 ```
 
 The placeholder structure is illustrative. A small feature may be a single module; public exports can be explicit without a separate folder or facade. A vertical slice is a delivery unit that may traverse layers or features; it is not automatically a new feature.
@@ -30,7 +31,7 @@ Split a feature when distinct policies, ownership, independent evolution or exce
 
 ## Communication and evolution
 
-- Consumers use the feature's public API, not its internal services, repositories or storage models. Public exports should be narrow and intentional; do not create forwarding facades without a benefit.
+- Consumers use the feature's public API, not its internal services, repositories or storage models. For a TypeScript module, an explicit root `index.ts` can be the sole cross-feature import surface; other languages should use their idiomatic module visibility or package interface. Public exports should be narrow and intentional; do not create forwarding facades without a benefit.
 - Cross-feature orchestration belongs to the capability that owns the outcome. Avoid cycles and duplicated authoritative business rules. Use events or explicit contracts when justified, not by default.
 - Shared contains domain-neutral reusable foundations; infra contains technical adapters. Multiple consumers do not make feature-owned policy shared.
 - When extracting or merging existing features, trace callers, contracts, state and invariants; establish regression tests; migrate incrementally and verify adopted dependency boundaries.
