@@ -14,14 +14,11 @@ src/
     middleware/
   features/
     <feature>/
-      public/
-      application/
-        services/
-        ports/
-      domain/
-        entities/
-        value_objects/
-        policies/
+      <public-entrypoint>
+      services/
+      entities/
+      value_objects/
+      policies/
   infra/
     persistence/
       connections/
@@ -51,14 +48,11 @@ src/
         controllers/
         dto/
         routes/
-      public/
-      application/
-        services/
-        ports/
-      domain/
-        entities/
-        value_objects/
-        policies/
+      <public-entrypoint>
+      services/
+      entities/
+      value_objects/
+      policies/
   infra/
     persistence/
     clients/
@@ -73,15 +67,15 @@ src/
   <entrypoint>
 ```
 
-Select one placement for the application; never recommend a hybrid of root and feature-local API directories. In alternative B the entrypoint registers controllers and composes the application; shared/http contains only genuinely reusable inbound mechanisms and never feature-specific endpoints. Use conventional names and omit unnecessary folders. Both alternatives preserve public/ for cross-feature calls, separate from external API exposure. See api-design.md for selection criteria.
+Select one placement for the application; never recommend a hybrid of root and feature-local API directories. In alternative B the entrypoint registers controllers and composes the application; shared/http contains only genuinely reusable inbound mechanisms and never feature-specific endpoints. Use conventional names and omit unnecessary folders. Both alternatives preserve an explicit public boundary for cross-feature calls, separate from external API exposure. See api-design.md for selection criteria.
 
 | Boundary | Responsibility | Exclude |
 | --- | --- | --- |
 | api (root or feature-local) | Inbound communication: controllers, transport DTOs, middleware, transport handlers | Business rules, database access |
-| features/<feature>/public | Explicit public entry points and consumer-facing contracts | Transport controllers, private implementation details |
-| application/services | Orchestrate feature operations and transactions | Transport parsing, low-level SDK calls |
-| application/ports | Feature-owned outbound contracts when isolation pays off | Interfaces for every class by default |
-| domain | Entities own identity/state/invariants; values represent concepts; policies own decisions; events describe domain occurrences | Infrastructure, transport dependencies |
+| Feature public entry point | Explicit public entry points and consumer-facing contracts | Transport controllers, private implementation details |
+| services | Orchestrate feature operations and transactions | Transport parsing, low-level SDK calls |
+| Feature-owned ports | Feature-owned outbound contracts when isolation pays off | Interfaces for every class by default |
+| entities, value_objects, policies, events | Entities own identity/state/invariants; values represent concepts; policies own decisions; events describe domain occurrences | Infrastructure, transport dependencies |
 | infra/persistence | Database connections, concrete repositories, storage models and mappings | Business policy |
 | infra/clients | External API/SDK clients, grouped by provider or capability | Feature orchestration |
 | infra/storage, messaging, cache | Concrete outbound resource adapters grouped by kind | Domain decisions |
@@ -89,6 +83,26 @@ Select one placement for the application; never recommend a hybrid of root and f
 | entrypoint/composition | Dependency assembly and lifecycle | Business rules |
 
 A feature is a cohesive business or application capability, not an endpoint, table or technical mechanism. Define its purpose, ownership, operations and public boundary before subdividing it. Feature public entry points may re-export selected existing services; no facade class required. Other features consume public contracts, not private repositories or internal classes. Keep business ownership with features even when concrete persistence lives in infra; organize infra internally by capability and owner where needed. Do not move feature logic into shared just because it has multiple callers.
+
+## Feature responsibility catalog
+
+Prefer direct responsibility folders before introducing application/ or domain/ wrappers. Create only populated folders; avoid generic models/, util/, or contracts/ catch-alls when a precise role exists. Retain established framework conventions when clearer.
+
+| Role | May contain | Must not contain |
+| --- | --- | --- |
+| services/ | Use-case orchestration, transactions, feature-owned ports | Transport parsing or low-level SDK implementation |
+| entities/ | Identity, lifecycle and invariants | Transport DTOs or persistence concerns |
+| value_objects/ | Validated business values | I/O or service orchestration |
+| schemas/ | Feature-owned structural data definitions | Unrelated wire or storage schemas |
+| policies/ | Authoritative business decisions | Framework or infrastructure dependencies |
+| events/ | Feature-owned event definitions | Broker implementation |
+| errors/ | Feature-specific failure semantics | Protocol-specific exception mapping |
+| mappers/ | Nontrivial internal representation conversion | Hidden business decisions or I/O |
+| prompts/ | Pure construction of LLM input from explicit values and policies | I/O, business decisions, duplicated authoritative vocabulary |
+
+Keep feature-owned ports near orchestration when small; add a dedicated folder only when it improves navigation. Introduce ports for meaningful substitution, isolation or test-double needs. Infrastructure may include readiness and observability adapters; shared observability contains neutral interfaces and primitives, not duplicate implementations. Keep development-only tooling separate from production capabilities.
+
+Use consistent code vocabulary; English is a reasonable convention for internationally maintained projects, not a universal requirement. Document unavoidable external naming and translate it at an adapter or anticorruption boundary where useful.
 
 ## Flow and dependencies
 
@@ -98,7 +112,7 @@ Recommended import rules when adopted:
 - Centralized API accesses feature public boundaries and shared. Feature-local API may access its own application or public boundary and shared; it accesses other features only through their public boundaries. Composition root wires implementations and registers inbound entry points.
 - Application, domain and public modules do not import inbound API code, regardless of placement.
 - Feature application accesses its domain, shared and other feature public interfaces. It may depend directly on infra for simple designs, or on feature-owned ports for dependency inversion.
-- Domain does not import API, infra or application orchestration.
+- Domain model roles do not import API, infra, application orchestration or framework dependencies. Pure prompt builders may depend on feature values, policies and neutral shared helpers; they do not perform I/O.
 - Infra may implement feature-owned ports and use relevant domain types; avoid importing orchestration. If a feature directly imports an adapter, ensure reverse imports do not create a cycle.
 - Shared does not import features, API or infra. No module cycles. Cross-feature internal access is forbidden except explicit, justified composition or adapter contract access.
 - Public exports are intentional; do not expose entire internals via wildcard exports.
