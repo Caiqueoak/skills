@@ -13,7 +13,7 @@ The reference architecture offers two mutually exclusive placements per applicat
 
 Choose centralized when independent transport governance or centralized discovery outweighs locality; choose feature-local when feature ownership and cohesive change paths dominate. Respect the existing architecture and justify any migration. Neither alternative is mandatory for projects where another architecture is more appropriate.
 
-In feature-local placement, do not create a root api/ directory. Compose routes and server lifecycle at the application entrypoint; put genuinely reusable inbound middleware or filters under shared/ (for example shared/http/), without feature imports. Feature-specific middleware stays in the owning feature's api/. The composition root may register feature controllers; other features must consume public/ rather than controllers. Keep API DTOs distinct from internal public contracts where necessary.
+In feature-local placement, do not create a root api/ directory. Compose routes and server lifecycle at the application entrypoint; put genuinely reusable inbound middleware or filters under shared/ (for example shared/http/), without feature imports. Feature-specific middleware stays in the owning feature's api/. The composition root may register feature controllers; other features must consume the feature's public boundary rather than controllers. Keep API DTOs distinct from internal public contracts where necessary.
 
 ## Conventional folder vocabulary
 
@@ -46,6 +46,7 @@ Create only the folders needed. Requests and responses may live directly in dto/
 | filters | Transport exception translation or other framework-defined filtering |
 | interceptors | Framework-defined interception of execution or responses |
 | mappers | Nontrivial conversions between transport DTOs and internal representations |
+| pipes | Framework-specific input transformation and validation where supported |
 | validators | Transport-specific validation when separate from DTOs |
 | handlers | Inbound protocol or event handlers where applicable |
 
