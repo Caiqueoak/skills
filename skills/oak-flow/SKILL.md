@@ -71,15 +71,16 @@ Record the routing outcome concisely in the response (reused `W###`, or new `W##
 
 ## Readable artifacts and revisions
 
-- Start every artifact with **Quick navigation** and **At a glance**, containing exactly four concise fields in order: **Outcome**, **Decisions**, **Pending review**, **Next action**. Use `None` where appropriate; link canonical details rather than duplicating them.
+- Use one language throughout each artifact, with one project-wide documentation language by default. Honor the user's explicit choice, otherwise use the established documentation language or the language of the request. When migrating material, translate the imported prose into the chosen language. Localize template headings, navigation, the four summary labels, requirement and acceptance text, and task step labels. Keep technical identifiers, paths, commands, status values, fixed change markers, and external source titles as written. Update links after translating headings.
+- Start every artifact with the localized equivalents of **Quick navigation** and **At a glance**, containing exactly four concise fields in order: **Outcome**, **Decisions**, **Pending review**, **Next action**. Use the localized equivalent of `None` where appropriate; link canonical details rather than duplicating them.
 - Use outcome-first headings, short grouped sections, stable IDs, explicit approval status, and relevant links. Outside the fixed design layout, omit irrelevant sections; never duplicate supporting material.
 - After an artifact's first version, reconcile changes in its owning file before summarizing them. In chat, give **one short line per changed item**, grouped by file and tagged exactly `[NEW]`, `[MODIFIED]`, or `[REMOVED]`; include stable IDs and propagated changes. Do not paste whole requirement/design text unless asked. Include the same change markers in changed index entries until reviewed, except the immutable progress guide. No changed items means no invented log.
 - Do not interpret silence, draft wording, or the change log as user approval. Preserve approval state and prior rationale separately from revision tags.
 
 ## Requirements and spec boundaries
 
-- Write normative behavior in `specs/NNN-*/requirements.md` with **EARS (Easy Approach to Requirements Syntax)**: one atomic, observable, testable requirement per `W###-R##` ID. Use `shall` and the simplest applicable ubiquitous, event-driven, state-driven, optional-feature, or unwanted-behavior pattern. Avoid vague qualitative language, unexplained implementation choices, and conflated requirements.
-- Add traceable acceptance criteria for normal, boundary, and failure behavior. Given/When/Then may clarify tests but does not replace EARS.
+- Write normative behavior in `specs/NNN-*/requirements.md` with **EARS (Easy Approach to Requirements Syntax)**: one atomic, observable, testable requirement per `W###-R##` ID. Use `shall` or its mandatory equivalent in the selected language and the simplest applicable ubiquitous, event-driven, state-driven, optional-feature, or unwanted-behavior pattern. Avoid vague qualitative language, unexplained implementation choices, and conflated requirements.
+- Add traceable acceptance criteria for normal, boundary, and failure behavior. Given/When/Then or its localized equivalent may clarify tests but does not replace EARS.
 - Split by independent, user-valuable outcomes rather than UI/API/data layers; merge tiny coupled specs and split oversized ones. Prefer the smallest meaningful vertical slice, not arbitrary per-file tasks.
 - Each task must map to requirements/acceptance criteria, have an observable completion check, and fit **one atomic commit**. Schedule in dependency order; finish a spec only when all tasks, validation, and docs meet acceptance.
 - Reconcile later scope changes with their canonical owner and affected downstream artifacts. Never mark unresolved choices as implementation-ready requirements.
@@ -102,7 +103,7 @@ When implementation is requested, execute the entire authorized scope in one con
 
 ## TDD task execution and atomic commits
 
-**Every `W###-T###` task entry** must explicitly reproduce seven task-specific numbered steps, in this order; a shared checklist alone is insufficient:
+**Every `W###-T###` task entry** must explicitly reproduce seven task-specific numbered steps, in this order, with labels in the artifact's language; a shared checklist alone is insufficient:
 
 1. **Prepare:** inspect the task's requirements, design, existing code, and dependencies.
 2. **Red:** write a meaningful failing automated test and confirm it fails for the intended missing behavior, not environment failure.
@@ -116,7 +117,7 @@ Preserve unrelated changes. Parallel workers need separate write ownership and i
 
 ## Completion checks
 
-For planning, verify existing-spec reuse was evaluated before any new spec, paths, seven installed templates as applicable, stable links/IDs, no placeholders or duplicated authorities, EARS requirements, acceptance traceability, focused spec boundaries, readable four-field summaries, explicit task steps, and a real next action. For implementation, verify failed-first tests where applicable, relevant green checks, the traceable commit for every completed task, and reconciled spec-local progress; verify the static progress guide was not modified by implementation. Report checks not executed rather than inventing success.
+For planning, verify existing-spec reuse was evaluated before any new spec, paths, seven installed templates as applicable, stable links/IDs, language consistency across prose and template labels, no placeholders or duplicated authorities, EARS requirements, acceptance traceability, focused spec boundaries, readable four-field summaries, explicit task steps, and a real next action. For implementation, verify failed-first tests where applicable, relevant green checks, the traceable commit for every completed task, and reconciled spec-local progress; verify the static progress guide was not modified by implementation. Report checks not executed rather than inventing success.
 
 ## Public and private responsibilities
 
