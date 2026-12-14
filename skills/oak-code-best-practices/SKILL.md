@@ -26,6 +26,7 @@ Load only the references relevant to the task (paths relative to this skill):
 | Greenfield, feature or architecture changes | `references/architecture-oop.md`, `references/architecture-guide.md` |
 | Feature boundaries and granularity | `references/feature-design.md` |
 | Inbound API structure | `references/api-design.md` |
+| Frontend organization and authority boundaries | `references/frontend-guide.md` |
 | Architecture checks | `references/architecture-enforcement.md` |
 | Refactoring workflow | `references/refactoring.md`, `references/readability.md` |
 | Security | `references/security.md` |
