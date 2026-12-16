@@ -20,9 +20,11 @@ Prefer cohesive modules over one feature per action. For example, abstract opera
 features/
   <capability>/
     <public-entrypoint>
+    <feature-module>
     services/
       <operation>_service
     entities/
+    infra/
 ```
 
 The placeholder structure is illustrative. A small feature may be a single module; public exports can be explicit without a separate folder or facade. A vertical slice is a delivery unit that may traverse layers or features; it is not automatically a new feature.
@@ -33,7 +35,7 @@ Split a feature when distinct policies, ownership, independent evolution or exce
 
 - Consumers use the feature's public API, not its internal services, repositories or storage models. For a TypeScript module, an explicit root `index.ts` can be the sole cross-feature import surface; other languages should use their idiomatic module visibility or package interface. Public exports should be narrow and intentional; do not create forwarding facades without a benefit.
 - Cross-feature orchestration belongs to the capability that owns the outcome. Avoid cycles and duplicated authoritative business rules. Use events or explicit contracts when justified, not by default.
-- Shared contains domain-neutral reusable foundations; infra contains technical adapters. Multiple consumers do not make feature-owned policy shared.
+- Keep the feature's outbound ports near its orchestration and concrete adapters in its own infra/ when adopting the recommended backend layout. Neutral foundations and feature-agnostic resource mechanisms belong in shared/ and shared/infra/ respectively. Multiple consumers do not make a feature-specific adapter or policy shared. Follow architecture-guide.md for adapter ownership, wiring and allowed imports.
 - When extracting or merging existing features, trace callers, contracts, state and invariants; establish regression tests; migrate incrementally and verify adopted dependency boundaries.
 
 For greenfield or significant boundary changes, state the capability, owned behavior/state, public operations, dependencies, why the granularity is justified, and what simpler alternatives were considered. For ordinary changes use a short rationale. Protect chosen boundaries with project-specific architecture checks (see architecture-enforcement.md).
