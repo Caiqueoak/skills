@@ -112,5 +112,46 @@ class CodeBestPracticesTests(unittest.TestCase):
             self.assertNotIn("comite", source.lower())
 
 
+    def test_backend_layout_uses_owned_and_shared_infrastructure(self):
+        architecture = (
+            SKILL_DIR / "references" / "architecture-guide.md"
+        ).read_text(encoding="utf-8")
+        layouts = [
+            section.split("```text\n", 1)[1].split("```", 1)[0]
+            for section in (
+                architecture.split("## Alternative A:", 1)[1],
+                architecture.split("## Alternative B:", 1)[1],
+            )
+        ]
+        for layout in layouts:
+            self.assertIn("\n      infra/\n", layout)
+            self.assertIn("\n  shared/\n", layout)
+            self.assertIn("\n    infra/\n", layout)
+            self.assertIn("\n  dev/\n", layout)
+            self.assertNotIn("\n  infra/\n", layout)
+        self.assertIn("\n  api/\n", layouts[0])
+        self.assertNotIn("\n      api/\n", layouts[0])
+        self.assertNotIn("\n  api/\n", layouts[1])
+        self.assertIn("\n      api/\n", layouts[1])
+        self.assertIn("recommended default", architecture)
+        self.assertIn("justify a simpler or more suitable alternative", architecture)
+
+    def test_backend_ownership_and_verification_are_consistent(self):
+        refs = SKILL_DIR / "references"
+        architecture = (refs / "architecture-guide.md").read_text(encoding="utf-8")
+        feature = (refs / "feature-design.md").read_text(encoding="utf-8")
+        checks = (refs / "architecture-enforcement.md").read_text(encoding="utf-8")
+        self.assertIn("owner of the primary port", architecture)
+        self.assertIn("owning feature's composition module", architecture)
+        self.assertIn("The rest of shared must not import shared/infra", architecture)
+        self.assertIn("src/dev/", architecture)
+        self.assertIn("repository-root tests/", architecture)
+        self.assertIn("architecture-guide.md for adapter ownership", feature)
+        self.assertIn("absence of a root infra/ directory", checks)
+        self.assertIn("conditional registration", checks)
+        self.assertIn("local and production composition modes", checks)
+        self.assertIn("intentionally prohibited dependency or path fails", checks)
+
+
 if __name__ == "__main__":
     unittest.main()
