@@ -74,7 +74,7 @@ Choose this alternative only when justified by requirements or existing conventi
 | --- | --- | --- |
 | api (root or feature-local) | Inbound communication: controllers, transport DTOs, middleware, transport handlers | Business rules, database access |
 | Feature public entry point | Explicit public entry points and consumer-facing contracts | Transport controllers, private implementation details |
-| services | Orchestrate feature operations and transactions | Transport parsing, low-level SDK calls |
+| Application orchestration | Cohesive services by default; dedicated use cases or application handlers when justified | Transport parsing, low-level SDK calls |
 | Feature-owned ports | Feature-owned outbound contracts when isolation pays off | Interfaces for every class by default |
 | entities, value_objects, policies, events | Entities own identity/state/invariants; values represent concepts; policies own decisions; events describe domain occurrences | Infrastructure, transport dependencies |
 | features/<feature>/infra | Concrete adapters implementing the feature's outbound ports, including repositories, projections, clients, storage, locks and messaging | Business policy, unrelated adapters |
@@ -105,7 +105,9 @@ Prefer direct responsibility folders before introducing application/ or domain/ 
 
 | Role | May contain | Must not contain |
 | --- | --- | --- |
-| services/ | Use-case orchestration, transactions, feature-owned ports | Transport parsing or low-level SDK implementation |
+| services/ | Cohesive application operations and transactions by default; meaningful domain services where appropriate | Transport parsing or low-level SDK implementation |
+| use_cases/ (optional) | Dedicated application operations when independent ownership or complexity warrants them | Duplicated service methods or transport dispatch |
+| handlers/ (optional) | Application-level command/query/event dispatch and orchestration when adopted | Protocol-specific inbound adapters, duplicated use cases |
 | entities/ | Identity, lifecycle and invariants | Transport DTOs or persistence concerns |
 | value_objects/ | Validated business values | I/O or service orchestration |
 | schemas/ | Feature-owned structural data definitions | Unrelated wire or storage schemas |
@@ -119,13 +121,69 @@ Keep feature-owned ports near orchestration when small; add a dedicated folder o
 
 Use consistent code vocabulary; English is a reasonable convention for internationally maintained projects, not a universal requirement. Document unavoidable external naming and translate it at an adapter or anticorruption boundary where useful.
 
+## Services, use cases and handlers
+
+These describe responsibilities, not mandatory consecutive layers. Prefer cohesive application services as the default; retain established project conventions when they are clearer.
+
+| Role | What it owns | When to introduce it |
+| --- | --- | --- |
+| Application service | A cohesive capability's related application operations, including orchestration and transaction boundaries | Default when operations have related behavior and dependencies; split broad or unrelated services |
+| Domain service | A cohesive domain rule or computation that has no natural entity or value-object owner | When distinct business knowledge merits its own owner; not an extra orchestration layer or an infrastructure wrapper |
+| Use case | One operation achieving a specific application outcome | Use a dedicated class/function when operations have independent ownership, distinct dependencies or substantial complexity; a service method can itself implement a use case |
+| Transport handler | Inbound protocol lifecycle, envelope parsing, dispatch and outcome translation | When an external request, event, or message needs an adapter; place it in the owning inbound API |
+| Application handler | Handling an application command, query or event and producing its outcome | When a dispatch-based architecture such as CQRS (command-query responsibility segregation) or internal event handling is justified; it can itself implement the use case |
+
+A use case is a behavior, not inherently a class or folder. An application service method, dedicated use-case class, or application handler may implement the same operation. Choose **one orchestration owner** for each operation. Domain entities, policies, services and outbound ports can be collaborators when they have distinct responsibilities.
+
+### Abstract reading-flow examples
+
+These sketches use placeholders; they are alternatives, not a required class hierarchy.
+
+```python
+class FeatureService:
+    def perform(self, request):
+        item = self.repository.get(request.id)
+        item.apply(request.change)
+        self.repository.save(item)
+        return item
+
+    def inspect(self, item_id):
+        return self.repository.get(item_id)
+```
+
+A cohesive application service groups related operations. The domain object owns its state change; the service orchestrates retrieval, behavior and persistence.
+
+If the operation needs its own ownership and dependencies, place the orchestration in a dedicated use case instead:
+
+```python
+class PerformOperation:
+    def execute(self, request):
+        item = self.repository.get(request.id)
+        item.apply(request.change)
+        self.repository.save(item)
+        return item
+```
+
+An inbound handler may translate an envelope into an application request and delegate to the selected owner:
+
+```python
+class InboundHandler:
+    def handle(self, envelope):
+        request = self.to_request(envelope)
+        return self.feature_service.perform(request)
+```
+
+In a command-dispatch design, an application handler can implement the operation directly instead of adding a dedicated use case and service wrapper.
+
+Avoid a controller -> handler -> use case -> service forwarding chain when these components only pass the same request along. Use separate components only when each adds a meaningful responsibility, such as transport translation, dispatch, a reusable domain policy or an independently owned operation. Apply Intent First to the orchestration itself; direct semantic calls and explicit effects should explain the flow before lower-level details.
+
 ## Flow and dependencies
 
 Runtime: inbound API -> feature public boundary -> application orchestration -> domain and outbound collaborators -> external systems. Shared supports independent layers. Runtime flow is not the import graph.
 
 Recommended import rules when this layout is adopted:
 - Centralized API accesses feature public boundaries and neutral shared code. Feature-local API may also access its own application layer; access other features only through their public boundaries. Composition registers inbound entry points.
-- Application, domain and public modules do not import inbound API code or concrete infrastructure. Feature services depend on their own outbound ports, own domain, neutral shared and other features' public interfaces. Domain model roles do not import API, infrastructure, application orchestration or framework dependencies. Pure prompt builders may depend on feature values, policies and neutral shared helpers; they do not perform I/O.
+- Application, domain and public modules do not import inbound API code or concrete infrastructure. Feature application orchestration (services, dedicated use cases or application handlers) depends on its own outbound ports, own domain, neutral shared and other features' public interfaces. Domain model roles do not import API, infrastructure, application orchestration or framework dependencies. Pure prompt builders may depend on feature values, policies and neutral shared helpers; they do not perform I/O.
 - Feature infra may import its own ports and model types, neutral shared, shared/infra and other features' public entry points, but not its own orchestration implementations or other features' private internals. Dependency inversion keeps the domain and orchestration independent of concrete adapters.
 - Outside tests and the feature's own infra folder, only the owning feature's composition module may import its concrete adapters. The application composition root assembles feature modules and shared infrastructure; it does not bypass the feature module to access private adapters.
 - Shared/infra may import only shared within application source. The rest of shared must not import shared/infra, features, API, dev or composition files. Public exports must not expose concrete feature adapters.
@@ -135,6 +193,6 @@ If a simpler design without ports or a different structure better fits the proje
 
 ## Choose and evolve
 
-Small: flat feature modules, simple controllers and only necessary adapters; no mandatory public folder if the module itself has a clear entry point. Consider a direct implementation where inversion offers no benefit. Growing: responsibility folders and explicit public exports. Complex: application/domain subdivisions, narrower ports and adapter contracts where warranted. Complexity, not file count, determines the choice.
+Small: flat feature modules, simple controllers and only necessary adapters; no mandatory public folder if the module itself has a clear entry point. Consider a direct implementation where inversion offers no benefit. Growing: responsibility folders and explicit public exports; extract dedicated operations or handlers when their independent complexity or dispatch requirements justify them. Complex: application/domain subdivisions, narrower ports and adapter contracts where warranted. Complexity, not file count, determines the choice.
 
 For significant changes record drivers, alternatives (including simpler), chosen boundaries, dependency direction, ownership, risk and validation in the project's existing decision record. For minor changes a short rationale suffices. Preserve behavior and use incremental vertical slices. See architecture-enforcement.md for executable checks; enforce only adopted rules.

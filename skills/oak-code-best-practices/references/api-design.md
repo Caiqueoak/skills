@@ -48,7 +48,7 @@ Create only the folders needed. Requests and responses may live directly in dto/
 | mappers | Nontrivial conversions between transport DTOs and internal representations |
 | pipes | Framework-specific input transformation and validation where supported |
 | validators | Transport-specific validation when separate from DTOs |
-| handlers | Inbound protocol or event handlers where applicable |
+| handlers | Inbound protocol listeners or event/message adapters where applicable; not internal application command/query handlers |
 
 Do not introduce routing/, contracts/ or pipeline/ as mandatory wrapper folders. They describe conceptual groups, not universal naming conventions. Keep roles adjacent unless a real transport or framework boundary justifies another level.
 
@@ -78,7 +78,7 @@ This is an abstract transport example, not a required technology choice. Common 
 
 Inbound request -> route and middleware/guards -> controller -> feature public operation -> response DTO or error translation. The exact lifecycle order depends on the framework.
 
-Controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Centralized controllers call feature public interfaces; feature-local controllers may call their own application or public interfaces. Feature public interfaces are protocol-neutral where feasible; application, domain and public modules must not import inbound API code. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics.
+Transport handlers and controllers should read as small orchestrators of transport concerns: interpret validated input, delegate, translate output. They should not call infra directly. Centralized controllers call feature public interfaces; feature-local controllers may call their own application or public interfaces. Feature public interfaces are protocol-neutral where feasible; application, domain and public modules must not import inbound API code. The composition root assembles dependencies. Preserve protocol-specific status, error, authentication and authorization semantics. An application handler for an internal command, query or event belongs to the feature application code rather than inbound API; it may own the use case directly. See architecture-guide.md for service, use-case and handler responsibilities.
 
 Do not duplicate feature data contracts unless transport compatibility or representation differences justify a separate DTO. Transport validation does not replace domain invariants or resource-level authorization.
 

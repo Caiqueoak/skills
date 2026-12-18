@@ -206,6 +206,30 @@ class CodeBestPracticesTests(unittest.TestCase):
         self.assertIn("recommended default", architecture)
         self.assertIn("justify a simpler or more suitable alternative", architecture)
 
+    def test_application_orchestration_roles_are_alternatives_not_mandatory_layers(self):
+        refs = SKILL_DIR / "references"
+        skill = SKILL.read_text(encoding="utf-8")
+        architecture = (refs / "architecture-guide.md").read_text(encoding="utf-8")
+        api = (refs / "api-design.md").read_text(encoding="utf-8")
+        self.assertIn("Prefer cohesive application services", skill)
+        self.assertIn("Services, use cases and handlers", architecture)
+        for expected in (
+            "Application service", "Domain service", "Use case",
+            "Transport handler", "Application handler",
+            "one operation", "distinct dependencies", "CQRS",
+            "one orchestration owner", "forwarding chain",
+            "Intent First",
+        ):
+            self.assertIn(expected.lower(), architecture.lower())
+        self.assertIn("application handler", api.lower())
+        self.assertIn("transport concerns", api.lower())
+        preferred_layout = architecture.split(
+            "## Preferred default: feature-local API", 1
+        )[1].split("```", 2)[1]
+        self.assertIn("services/", preferred_layout)
+        self.assertNotIn("use_cases/", preferred_layout)
+        self.assertNotIn("handlers/", preferred_layout)
+
     def test_backend_ownership_and_verification_are_consistent(self):
         refs = SKILL_DIR / "references"
         architecture = (refs / "architecture-guide.md").read_text(encoding="utf-8")
