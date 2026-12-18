@@ -7,7 +7,16 @@ description: Design and assess architecture, OOP code, security, and testing; im
 
 # Code best practices
 
-Readability is the central design philosophy, subject to correctness, security and data integrity. Express what the code does before how it does it. Prefer OOP where it clarifies ownership, and orchestration methods that delegate meaningful details to smaller methods. Reason from required behavior toward the simplest safe, readable, maintainable, and testable solution. Principles are **not unconditional laws**; optimize for clear intent and demonstrated constraints rather than patterns or speculative extensibility.
+Readability is the central design philosophy, subject to correctness, security and data integrity. **Intent First** is the primary readability principle: express what the code does before how it does it. Prefer OOP where it clarifies ownership. Reason from required behavior toward the simplest safe, readable, maintainable, and testable solution. Principles are **not unconditional laws**; optimize for clear intent and demonstrated constraints rather than patterns or speculative extensibility.
+
+## Intent First — required readability standard
+
+An orchestration method or function must read as a coherent sequence of meaningful operations at a consistent level of abstraction. Readers should understand the workflow without opening its implementation details.
+
+- Extract meaningful decisions, transformations and implementation mechanics into intention-revealing methods/functions, even when used only once. Prefer local private methods when they belong to the same class.
+- Keep the public operation first and its supporting methods below in logical reading order. Preserve visible sequencing, important branching, failure semantics and side effects.
+- Call collaborators directly when their names already express intent. Do not introduce trivial wrappers, artificial classes, or layers merely to reduce line counts.
+- **Before finishing** implementation, refactoring or review, inspect the orchestration paths in scope: if a reader must decode low-level mechanics to understand the workflow, fix or flag that mixed abstraction level. See readability.md for examples and the review test.
 
 ## Select only the requested mode
 
@@ -49,7 +58,7 @@ Apply SOLID, SRP, DRY, SSOT, explicit contracts and types, OOP encapsulation and
 
 1. **Inspect first:** read relevant source, tests, docs, existing conventions, public interfaces, and affected callers. For refactoring, identify the actual cohesion or change-cost problem and preserve behavior.
 2. **Define the contract:** state inputs, outputs, invariants, failure modes, constraints, and acceptance evidence; identify the least complex viable approach.
-3. **Choose clear ownership:** organize features around cohesive application capabilities with explicit ownership and public boundaries, not individual endpoints or actions; consider the recommended backend layout with feature-owned and shared infrastructure, and justify departures; choose either centralized or feature-local API placement when adopting it, never a hybrid; group inbound API code by conventional responsibility names or transport when warranted; use explicit dependencies and narrow interfaces only when needed. Prefer top-down orchestration and semantic method extraction even without reuse; avoid trivial forwarding wrappers. For greenfield or structural changes, compare a simpler design and establish executable checks for important chosen boundaries.
+3. **Choose clear ownership:** organize features around cohesive application capabilities with explicit ownership and public boundaries, not individual endpoints or actions; use src/features/ and src/shared/ as the preferred default for modular backends, with feature-local API under each owning feature and infra/ under features and shared according to ownership; justify departures (including centralized API), never mix API placements; group inbound API code by conventional responsibility names or transport when warranted; use explicit dependencies and narrow interfaces only when needed. Apply Intent First to service, use-case, handler and other orchestration methods; extract meaningful details even without reuse and avoid trivial forwarding wrappers. For greenfield or structural changes, compare a simpler design and establish executable checks for important chosen boundaries.
 4. **Implement and test:** prefer red → green → refactor for behavior changes. Test meaningful nominal, boundary, failure, and regression cases; validate relevant security and operational risks.
 5. **Review complexity:** challenge new indirection, configuration, classes, shared state, or layers; avoid accidental unrelated changes.
 6. **Validate and finish:** run appropriate tests, build, lint, typing, or security checks when possible, inspect the diff, and **report what passed, failed, or could not run**. Do not claim coverage of unseen source or checks not executed.
@@ -58,7 +67,7 @@ Apply SOLID, SRP, DRY, SSOT, explicit contracts and types, OOP encapsulation and
 
 - For **refactoring**: preserve observable behavior and public contracts unless change is explicitly authorized.
 - For **review**: **Distinguish correctness or safety defects from preferences**; rank findings by severity and confidence, cite path/location and observed evidence, explain impact, smallest justified fix, and how to verify it.
-- **For architecture:** compare simple and complex options from actual requirements, state, data ownership, operational exposure, and reversibility; compare the reference architecture alternatives when they fit, but justify the chosen structure, omit unnecessary layers, and enforce only project-adopted boundaries.
+- **For architecture:** compare simple and complex options from actual requirements, state, data ownership, operational exposure, and reversibility; start from the preferred feature-local layout when it fits, compare alternatives and justify departures, omit unnecessary layers, and enforce only project-adopted boundaries.
 - **For security:** trace assets, trust boundaries, authentication, authorization, untrusted inputs, secrets, dependencies, supply chain, and failure exposure; label suspected versus verified issues.
 - **For tests:** judge whether checks would detect a meaningful regression; green CI and coverage percentages do not establish test quality.
 - **Do not initiate unrelated rewrites** or changes outside authorized scope. Explain unresolved tradeoffs and uncertainty instead of fabricating results.

@@ -19,6 +19,10 @@ If necessary files, branches, CI results, deployment details or runtime data are
 3. Change amplification, responsibility mistakes, coupling, object invariants, ambiguity, and complexity cost.
 4. Performance problems only with defensible evidence, and optional style changes last.
 
+## Intent First review
+
+For each relevant orchestration path, read the entry operation before its helpers. Can you explain its purpose, steps, significant branches, outcomes and effects without decoding low-level implementation? Flag mixed abstraction levels when they harm reading fluency, even if the code is short, correct, or used only once. Identify the exact operation, meaningful detail to extract, and expected readable flow; prefer the smallest cohesive extraction. Conversely, flag wrappers or unnecessary classes that force extra navigation without clarifying intent. Distinguish material readability findings from subjective formatting; see readability.md for concrete examples.
+
 ## Findings contract
 
 For each substantive finding include **priority**, **path and line/diff scope**, **observed evidence**, **behavioral/security/maintainability impact**, **confidence**, **minimal recommended change**, and **how to validate**. State separately what is verified, suspected, or untested. Do not reveal secrets or invent results.

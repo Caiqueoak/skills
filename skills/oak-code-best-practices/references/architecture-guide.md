@@ -1,8 +1,41 @@
 # Reference architecture and responsibility catalog
 
-Use this recognizable layout as the recommended default for modular backends when its ownership boundaries fit. It is not a universal folder template: justify a simpler or more suitable alternative when the requirements or framework warrant it. Read architecture-oop.md for decision criteria. Inspect existing conventions and choose the simplest viable structure. For new applications identify inbound interfaces, business capabilities, outbound dependencies, shared foundations and ownership before creating folders. For existing applications preserve useful conventions and migrate incrementally only for concrete benefits.
+Use src/features/ and src/shared/ as the preferred default for modular backends when their ownership boundaries fit. The recommended default places feature-local API and feature-specific infra inside the owning feature, with feature-agnostic infra under src/shared/infra/. It is not a universal folder template: justify a simpler or more suitable alternative when the requirements or framework warrant it. Read architecture-oop.md for decision criteria. Inspect existing conventions and choose the simplest viable structure. For new applications identify inbound interfaces, business capabilities, outbound dependencies, shared foundations and ownership before creating folders. For existing applications preserve useful conventions and migrate incrementally only for concrete benefits.
 
-## Alternative A: centralized API
+## Preferred default: feature-local API
+
+```text
+src/
+  <entrypoint>
+  <composition-root>
+  features/
+    <feature>/
+      api/
+        controllers/
+        dto/
+        routes/
+      <public-entrypoint>
+      <feature-module>
+      services/
+      entities/
+      value_objects/
+      policies/
+      infra/
+  shared/
+    http/
+    config/
+    security/
+    observability/
+    infra/
+      persistence/
+      clients/
+      observability/
+  dev/
+```
+
+Select one placement for the application; never recommend a hybrid of root and feature-local API directories. In the preferred default the entrypoint registers controllers and composes the application; shared/http contains only genuinely reusable inbound mechanisms and never feature-specific endpoints. Use conventional names and omit unnecessary folders. Both alternatives use the same infrastructure and development conventions below. Both preserve an explicit public boundary for cross-feature calls, separate from external API exposure. See api-design.md for selection criteria.
+
+## Alternative: centralized API
 
 ```text
 src/
@@ -35,40 +68,7 @@ src/
   dev/
 ```
 
-In the centralized alternative, do not group the external api by feature. Group by conventional responsibility names (controllers, dto, routes, middleware, filters, guards and mappers as needed); group distinct transports before these roles when justified. Prefer established framework vocabulary across all layers rather than inventing grouping names. DTOs represent boundary data; contracts also include behavioral promises and interfaces. See api-design.md for the inbound structure and feature-design.md for capability identification and granularity. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
-
-## Alternative B: feature-local API
-
-```text
-src/
-  <entrypoint>
-  <composition-root>
-  features/
-    <feature>/
-      api/
-        controllers/
-        dto/
-        routes/
-      <public-entrypoint>
-      <feature-module>
-      services/
-      entities/
-      value_objects/
-      policies/
-      infra/
-  shared/
-    http/
-    config/
-    security/
-    observability/
-    infra/
-      persistence/
-      clients/
-      observability/
-  dev/
-```
-
-Select one placement for the application; never recommend a hybrid of root and feature-local API directories. In alternative B the entrypoint registers controllers and composes the application; shared/http contains only genuinely reusable inbound mechanisms and never feature-specific endpoints. Use conventional names and omit unnecessary folders. Both alternatives use the same infrastructure and development conventions below. Both preserve an explicit public boundary for cross-feature calls, separate from external API exposure. See api-design.md for selection criteria.
+Choose this alternative only when justified by requirements or existing conventions. In the centralized alternative, do not group the external api by feature. Group by conventional responsibility names (controllers, dto, routes, middleware, filters, guards and mappers as needed); group distinct transports before these roles when justified. Prefer established framework vocabulary across all layers rather than inventing grouping names. DTOs represent boundary data; contracts also include behavioral promises and interfaces. See api-design.md for the inbound structure and feature-design.md for capability identification and granularity. Do not create empty folders. Collapse application/domain subdivisions when flat feature modules are easier to understand; introduce them when orchestration and business rules have distinct complexity. Adapt names and exposure mechanisms to framework conventions, frontend, CLI, jobs or event-driven systems.
 
 | Boundary | Responsibility | Exclude |
 | --- | --- | --- |

@@ -4,14 +4,14 @@ The application API is the inbound boundary. It converts external requests into 
 
 ## Choose exactly one API placement
 
-The reference architecture offers two mutually exclusive placements per application. Do not recommend a hybrid or split feature controllers between the two locations.
+The preferred default is feature-local API under src/features/<feature>/api/. Centralized API is a justified alternative, not an equally preferred starting point. Select exactly one placement per application; do not recommend a hybrid or split feature controllers between the two locations.
 
 | Alternative | Ownership | Trade-off |
 | --- | --- | --- |
-| Centralized API: src/api/ | All inbound controllers, DTOs and transport-specific concerns are centralized, organized by responsibility or transport, not business feature | Central discovery and protocol governance; lower feature locality |
-| Feature-local API: src/features/<feature>/api/ | Each feature owns its inbound controllers, DTOs and transport-specific mappings | Stronger locality and vertical slicing; endpoint discovery may require framework tooling |
+| Feature-local API: src/features/<feature>/api/ (preferred default) | Each feature owns its inbound controllers, DTOs and transport-specific mappings | Stronger locality and vertical slicing; endpoint discovery may require framework tooling |
+| Centralized API: src/api/ (alternative) | All inbound controllers, DTOs and transport-specific concerns are centralized, organized by responsibility or transport, not business feature | Central discovery and protocol governance; lower feature locality |
 
-Choose centralized when independent transport governance or centralized discovery outweighs locality; choose feature-local when feature ownership and cohesive change paths dominate. Respect the existing architecture and justify any migration. Neither alternative is mandatory for projects where another architecture is more appropriate.
+Start with feature-local placement; justify centralized placement when independent transport governance or centralized discovery materially outweighs locality. Respect the existing architecture and justify any migration. Neither alternative is mandatory for projects where another architecture is more appropriate.
 
 In feature-local placement, do not create a root api/ directory. Compose routes and server lifecycle at the application entrypoint; put genuinely reusable inbound middleware or filters under shared/ (for example shared/http/), without feature imports. Feature-specific middleware stays in the owning feature's api/. The composition root may register feature controllers; other features must consume the feature's public boundary rather than controllers. Keep API DTOs distinct from internal public contracts where necessary.
 
@@ -54,7 +54,7 @@ Do not introduce routing/, contracts/ or pipeline/ as mandatory wrapper folders.
 
 ## Group by transport when necessary
 
-When multiple distinct transports exist, group transport-specific responsibilities together, not by business feature:
+When multiple distinct transports exist, group transport-specific responsibilities together within the selected API boundary (within each feature by default; never by feature in a centralized API):
 
 ```text
 api/
