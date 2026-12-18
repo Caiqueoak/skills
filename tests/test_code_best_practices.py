@@ -2,6 +2,7 @@
 
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +41,76 @@ class CodeBestPracticesTests(unittest.TestCase):
                 self.assertIn(expected.lower(), (skill + reference).lower())
         self.assertIn("not unconditional laws", skill)
         self.assertIn("What simpler alternative exists?", reference)
-        self.assertIn("Understand what before how", reference)
+        self.assertIn("Intent First", reference)
+
+    def test_intent_first_is_an_explicit_implementation_and_review_requirement(self):
+        refs = SKILL_DIR / "references"
+        skill = SKILL.read_text(encoding="utf-8")
+        readability = (refs / "readability.md").read_text(encoding="utf-8")
+        refactoring = (refs / "refactoring.md").read_text(encoding="utf-8")
+        review = REVIEW.read_text(encoding="utf-8")
+        for source in (skill, readability, refactoring, review):
+            self.assertIn("Intent First", source)
+        for expected in (
+            "consistent level of abstraction", "even when used only once",
+            "Incorrect", "Correct", "Unnecessary extraction",
+            "private methods", "without opening", "side effects",
+        ):
+            self.assertIn(expected.lower(), readability.lower())
+        self.assertIn("before finishing", skill.lower())
+        self.assertIn("orchestration", review.lower())
+
+    def test_python_orchestration_examples_preserve_behavior(self):
+        readability = (SKILL_DIR / "references" / "readability.md").read_text(encoding="utf-8")
+        for heading in (
+            "### Incorrect: mixed abstraction levels (Python)",
+            "### Correct: Intent First (Python)",
+        ):
+            with self.subTest(example=heading):
+                section = readability.split(heading, 1)[1]
+                example = section.split("```python\n", 1)[1].split("```", 1)[0]
+                namespace = {}
+                exec(example, namespace)
+                operation = namespace["Operation"]()
+                calls = []
+
+                def process(values):
+                    calls.append(("process", values))
+                    return len(values)
+
+                def write(key, result):
+                    calls.append(("write", key, result))
+
+                operation.processor = SimpleNamespace(process=process)
+                operation.store = SimpleNamespace(write=write)
+                item = SimpleNamespace(key="key", is_valid=True, is_locked=False)
+                self.assertEqual(operation.execute(item, [" A ", "", " B "]), 2)
+                self.assertEqual(calls, [("process", ["a", "b"]), ("write", "key", 2)])
+
+                for is_valid, is_locked in ((False, False), (True, True)):
+                    calls.clear()
+                    item.is_valid = is_valid
+                    item.is_locked = is_locked
+                    with self.assertRaisesRegex(ValueError, "Invalid state"):
+                        operation.execute(item, ["A"])
+                    self.assertEqual(calls, [])
+
+    def test_feature_local_api_is_the_preferred_default(self):
+        refs = SKILL_DIR / "references"
+        architecture = (refs / "architecture-guide.md").read_text(encoding="utf-8")
+        api = (refs / "api-design.md").read_text(encoding="utf-8")
+        skill = SKILL.read_text(encoding="utf-8")
+        for source in (architecture, api, skill):
+            self.assertIn("feature-local API", source)
+            self.assertIn("preferred default", source)
+        self.assertIn("src/features/", skill)
+        self.assertIn("src/shared/", skill)
+        self.assertIn("justify", api)
+        self.assertIn("never recommend a hybrid", architecture)
+        self.assertLess(
+            architecture.index("## Preferred default: feature-local API"),
+            architecture.index("## Alternative: centralized API"),
+        )
 
     def test_scope_and_review_criteria(self):
         skill = SKILL.read_text(encoding="utf-8")
@@ -119,8 +189,8 @@ class CodeBestPracticesTests(unittest.TestCase):
         layouts = [
             section.split("```text\n", 1)[1].split("```", 1)[0]
             for section in (
-                architecture.split("## Alternative A:", 1)[1],
-                architecture.split("## Alternative B:", 1)[1],
+                architecture.split("## Alternative: centralized API", 1)[1],
+                architecture.split("## Preferred default: feature-local API", 1)[1],
             )
         ]
         for layout in layouts:

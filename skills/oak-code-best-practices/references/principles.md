@@ -2,10 +2,10 @@
 
 This reference is a **judgment guide**, not a list of transformations to apply indiscriminately. Start with correctness, real requirements, and demonstrated costs. Prefer the simplest local solution that protects important invariants.
 
-## Understand what before how
+## Intent First — understand what before how
 
 - Establish the observable outcome, ownership, input/output contract, invariants, and failure conditions before choosing an algorithm, abstraction, or library.
-- Prefer intention-revealing expressions, names, and interfaces over clever control flow. A reader should first understand the purpose, then inspect the mechanism only when needed.
+- At every level, express the purpose before the mechanism. Use intention-revealing names and keep orchestration at a consistent level of abstraction. Meaningful details deserve extraction even without reuse; direct semantic collaborator calls need no wrappers. See readability.md for the concrete standard.
 - Prefer explicit, predictable data flow. Avoid hidden mutations, surprise effects, and implicit dependencies.
 - Make common behavior easy to follow; expose exceptional paths without burying them in unnecessary indirection.
 
@@ -71,7 +71,7 @@ This reference is a **judgment guide**, not a list of transformations to apply i
 ## Practical review lens
 
 1. **Behavior:** Does the change satisfy the correct contract? Could it violate an invariant, safety condition, or recovery path?
-2. **Clarity:** Is the purpose evident without following unnecessary indirection? Are names, interfaces, and flow understandable?
+2. **Clarity (Intent First):** Can the reader describe the orchestration without inspecting lower-level mechanics? Are names, interfaces, sequencing and abstraction levels clear without unnecessary indirection?
 3. **Ownership:** Does one cohesive unit own each rule and state transition? Is coupling proportionate?
 4. **Complexity:** Which abstraction, layer, or dependency could be removed without losing an actual requirement?
 5. **Verification:** Which evidence proves important behavior and edge conditions? Were the checks actually executed?

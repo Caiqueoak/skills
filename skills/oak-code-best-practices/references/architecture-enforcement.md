@@ -18,7 +18,7 @@ For a project adopting the recommended backend layout, verify its import graph a
 - Neutral shared code cannot import shared/infra, features, API, dev or composition; shared/infra cannot import application code outside shared.
 - Feature services, domain models, public entry points and inbound API cannot import concrete adapters. Only the owning feature composition module may import its private infra from outside that folder (except tests); feature infra can use its own ports and model types, shared infrastructure and other features' public boundaries.
 - Prevent cross-feature private imports, outbound SDK access outside its adopted infrastructure boundary, application-to-API reverse imports and cycles.
-- Check the allowed source-root entries, absence of a root infra/ directory, selected API placement, permitted feature responsibility folders and test placement (specs only in their selected tests/ locations). Keep allowed folder names aligned with the actual project; do not require empty folders.
+- Check the adopted source-root entries (prefer src/features/ and src/shared/), absence of a root infra/ directory, selected API placement (feature-local by default), permitted feature responsibility folders and test placement (specs only in their selected tests/ locations). Keep allowed folder names aligned with the actual project; do not require empty folders.
 - Production code cannot import dev/ except conditional registration at the application composition root. Verify local and production composition modes independently at runtime; an import rule cannot prove conditional execution.
 
 Adjust checks to the actual project when a justified alternative is selected.
